@@ -1,0 +1,14 @@
+{
+    "scalara": {
+        "password": "123",
+        "tasks": {
+            "Задача 1": "тестовая задача"
+        }
+    },
+    "user": {
+        "password": "321",
+        "tasks": {
+            "jopa": "lox"
+        }
+    }
+}

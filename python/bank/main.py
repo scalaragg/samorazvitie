@@ -153,9 +153,6 @@ def transfer(current_user, selected_account, to_account):
                 getter_username = current_user.username
                 target_dict = current_user.accounts
                 target_key = "Накопительный счет"
-
-                # Здесь сразу переходим к переводу,
-                # не спрашивая пользователя повторно
                 break
             else:
                 choise = "2"
@@ -263,7 +260,6 @@ def account_menu(current_user):
                             transfer(current_user,"Основной","Накопительный счет")
         case "3":
             index = 1
-
             for account_name, balance in current_user.accounts.items():
                 if account_name != "Основной":
                     print(f"{index}. {account_name}: {balance} руб.")
@@ -271,7 +267,30 @@ def account_menu(current_user):
             if len(current_user.accounts) == 1 and "Основной" in current_user.accounts:
                 print("Нет счетов для удаления")
             else:
-                y_n = input("Вы уверены, что хотите удалить")
+                while True:
+                    accounts_list = list(current_user.accounts.keys())
+                    try:
+                        choice = int(input("Введите номер счета для списания: "))
+                        
+                        # Проверяем, что введенный индекс существует в списке
+                        if 0 <= choice < len(accounts_list):
+                            selected_account = accounts_list[choice]   # Сохраняем НАЗВАНИЕ счета (ключ)
+                        else:
+                            print("Счета с таким номером не существует.")
+                            continue
+                    except ValueError:
+                        print("Ошибка! Нужно ввести целое число.")
+                        continue
+                    y_n = input(f"Вы уверены, что хотите закрыть {selected_account}\nда/нет\n").lower().strip()
+                    if y_n not in ("да", "yes"):
+                        print("Удаление отменено")
+                        break
+                    else:
+                        delete_sum = current_user.accounts.pop(selected_account)
+                        main_sum = current_user.accounts["Основной"]
+                        current_user.accounts["Основной"] = main_sum + delete_sum
+                        print(f"Счет '{selected_account}' был успешно закрыт.\nДеньги с удалённого счета\nбыли переведены на ваш основной счет\n")
+                        break
 
 # Основная часть приложения
 bank = Bank()
@@ -289,4 +308,3 @@ while True:
             logined = False
             current_user = None
         
-

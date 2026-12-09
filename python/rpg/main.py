@@ -1,7 +1,45 @@
-class Character:
+from abc import ABC, abstractmethod
+
+class Item(ABC):
+    def __init__(self, name, price):
+        self.name = name
+        self.price = price
+
+
+class Inventory:
+    def __init__(self):
+        self.items = []
+
+    def add_item(self,item):
+        self.items.append(item)
+
+    def show_items(self):
+        for item in self.items:
+            print(f"{item.name} — {item.price} золота")
+
+    def delete_item(self, name):
+        for item in self.items:
+            if item.name == name:
+                self.items.remove(item)
+                print(f"{name} удалён из инвентаря!")
+                return
+        print(f"Предмета {name} нет в инвентаре!")
+
+    def get_total_price(self):
+        total = 0
+        for item in self.items:
+            total += item.price
+        return total
+    
+    def __len__(self):
+        return len(self.items)
+
+
+class Character(ABC):
     def __init__(self, name, health=100):
         self.__name = name
         self.health = health
+        self.inventory = Inventory()
 
     @property
     def name(self):
@@ -23,12 +61,20 @@ class Character:
         print(f"{self.name} получил {damage} урона")
         print(f"Текущее здоровье: {self.health}")
 
+    @abstractmethod
+    def attack(self):
+        pass
+
+class Potion(Item):
+    def use(self):
+        pass
+
 class Warrior(Character):
-    def __init__(self, name, strength, health=100,):
+    def __init__(self, name, strength, health=100):
         super().__init__(name, health)
         self.strength = strength
     def attack(self):
-        print(f"{self.name} наносит {self.strength} урона")
+        print("Воин ударил мечом")
 
 class Mage(Character):
     def __init__(self, name,mana,health=100):
@@ -36,20 +82,47 @@ class Mage(Character):
         self.mana = mana
     def cast_spell(self):
         print(f"{self.name} применяет заклинание")
+    def attack(self):
+            print(f"Маг {self.name} атакует заклинанием!")
 
 class Archer(Character):
     def __init__(self, name, arrows, health=100):
         super().__init__(name, health)
         self.arrows = arrows
+    def attack(self):
+        if self.arrows <= 0:
+            print("Стрел нет!")
+            return
+        print(f"Лучник {self.name} стреляет из лука!")
+        self.arrows -= 1
+        print(f"Стрел осталось: {self.arrows}")
+
 
 warrior = Warrior("Артур", 25)
 mage = Mage("Мерлин", 100)
+archer = Archer("Легалас", 1)
+
+sword = Item("Меч",1488)
+potion = Item("Зелье", 100)
+
+warrior.inventory.add_item(sword)
+warrior.inventory.add_item(potion)
+
+print(warrior.inventory.get_total_price())
+print(len(warrior.inventory))
+
+mage.inventory.add_item(potion)
+mage.inventory.show_items()
+
+archer.attack()
+archer.attack()
 
 warrior.introduce()
 warrior.attack()
 warrior.take_damage(50)
 
 mage.introduce()
+mage.attack()
 mage.cast_spell()
         
 
